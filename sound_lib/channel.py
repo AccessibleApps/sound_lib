@@ -3,6 +3,7 @@ from __future__ import annotations
 from ctypes import c_buffer, c_float, c_long, c_ulong, pointer, sizeof
 from enum import IntEnum, IntFlag
 from logging import getLogger
+from time import sleep
 from typing import Any, Dict, List, Optional, Union
 
 from .external.pybass import (
@@ -147,8 +148,9 @@ class Channel(FlagObject):
           restart (bool):  Specifies whether playback position should be thrown to the beginning of the stream. Defaults to False.
         """
         self.play(restart=restart)
-        while self.is_playing:
-            pass
+        # A stalled stream resumes automatically when more data arrives.
+        while self.is_active() in (ActiveState.PLAYING, ActiveState.STALLED):
+            sleep(0.01)
 
     def pause(self) -> Any:
         """Pauses a sample, stream, MOD music, or recording.
